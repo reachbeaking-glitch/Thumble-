@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0705" />
+  <title>Golden Thimble — Casino Shell Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <main class="machine" id="machine">
+
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <!-- Balance panel -->
+      <div class="panel panel--balance" title="Your balance">
+        <span class="panel__label">BALANCE</span>
+        <span class="panel__value" id="balanceValue">1,000.00</span>
+      </div>
+
+      <!-- Round history (win / loss dots) -->
+      <div class="panel panel--history" title="Recent rounds">
+        <div class="history" id="historyStrip" aria-label="Recent results"></div>
+      </div>
+
+      <!-- Last win panel -->
+      <div class="panel panel--win" title="Last win">
+        <span class="panel__label">WIN</span>
+        <span class="panel__value panel__value--gold" id="winValue">0.00</span>
+      </div>
+    </header>
+
+    <!-- ============ TABLE ============ -->
+    <section class="table" id="table">
+      <div class="table__felt">
+        <div class="table__seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="seal">
+            <circle cx="60" cy="60" r="56" class="seal__ring" />
+            <circle cx="60" cy="60" r="48" class="seal__ring seal__ring--thin" />
+            <!-- thimble glyph -->
+            <path d="M60 34c-9 0-15 6-15 16v18c0 6 6 10 15 10s15-4 15-10V50c0-10-6-16-15-16z" class="seal__thimble"/>
+            <g class="seal__dots">
+              <circle cx="54" cy="46" r="1.4"/><circle cx="60" cy="44" r="1.4"/><circle cx="66" cy="46" r="1.4"/>
+              <circle cx="52" cy="53" r="1.4"/><circle cx="60" cy="51" r="1.4"/><circle cx="68" cy="53" r="1.4"/>
+              <circle cx="52" cy="61" r="1.4"/><circle cx="60" cy="59" r="1.4"/><circle cx="68" cy="61" r="1.4"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Cups -->
+        <div class="cups" id="cups">
+          <!-- cups injected by JS -->
+        </div>
+      </div>
+
+      <!-- Bet spots (chips) under the cups -->
+      <div class="spots" id="spots">
+        <div class="spot" data-slot="0"><div class="chip chip--red"></div></div>
+        <div class="spot" data-slot="1"><div class="chip chip--gold"></div></div>
+        <div class="spot" data-slot="2"><div class="chip chip--green"></div></div>
+      </div>
+
+      <!-- Floating status message -->
+      <div class="status" id="status">Place your bet</div>
+    </section>
+
+    <!-- ============ CONTROL DECK ============ -->
+    <section class="deck">
+      <!-- Left: stake selector -->
+      <div class="deck__group deck__group--stake">
+        <div class="stake">
+          <button class="stake__btn" id="stakeMinus" aria-label="Decrease stake">&minus;</button>
+          <div class="stake__dial">
+            <span class="stake__amount" id="stakeValue">10</span>
+            <span class="stake__unit">STAKE</span>
+          </div>
+          <button class="stake__btn" id="stakePlus" aria-label="Increase stake">+</button>
+        </div>
+        <div class="quickchips" id="quickChips">
+          <button class="quickchips__chip" data-amt="5">5</button>
+          <button class="quickchips__chip" data-amt="10">10</button>
+          <button class="quickchips__chip" data-amt="25">25</button>
+          <button class="quickchips__chip" data-amt="50">50</button>
+          <button class="quickchips__chip" data-amt="100">100</button>
+        </div>
+      </div>
+
+      <!-- Center: mode selector + multiplier gauge -->
+      <div class="deck__group deck__group--center">
+        <div class="modes" id="modes">
+          <button class="modes__btn is-active" data-mode="1">
+            <span class="modes__balls"><i></i></span>
+            <span class="modes__x" data-mult="2.88">2.88×</span>
+          </button>
+          <button class="modes__btn" data-mode="2">
+            <span class="modes__balls"><i></i><i></i></span>
+            <span class="modes__x" data-mult="1.44">1.44×</span>
+          </button>
+        </div>
+
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" class="gauge__ring">
+            <circle cx="60" cy="60" r="50" class="gauge__track"/>
+            <circle cx="60" cy="60" r="50" class="gauge__fill" id="gaugeFill"/>
+          </svg>
+          <div class="gauge__center">
+            <div class="gauge__thimble">♟</div>
+          </div>
+          <span class="gauge__mult" id="gaugeMult">2.88×</span>
+        </div>
+      </div>
+
+      <!-- Right: autoplay + sound -->
+      <div class="deck__group deck__group--right">
+        <div class="autobar" id="autoBar" title="Autoplay rounds">
+          <button class="autobar__cell" data-auto="5">5</button>
+          <button class="autobar__cell" data-auto="10">10</button>
+          <button class="autobar__cell" data-auto="25">25</button>
+          <button class="autobar__cell" data-auto="50">50</button>
+          <button class="autobar__cell" data-auto="0">∞</button>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="soundToggle" checked />
+          <span class="toggle__track"><span class="toggle__thumb"></span></span>
+          <span class="toggle__label">SOUND</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ============ BET BUTTON ROW ============ -->
+    <section class="actions">
+      <button class="iconbtn" id="undoBtn" title="Half stake" aria-label="Half stake">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+      </button>
+      <button class="iconbtn" id="clearBtn" title="Reset balance" aria-label="Reset balance">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2z"/></svg>
+      </button>
+
+      <button class="betbtn" id="betBtn">
+        <span class="betbtn__label" id="betLabel">BET</span>
+        <span class="betbtn__sub" id="betSub">10.00</span>
+      </button>
+
+      <button class="iconbtn" id="autoBtn" title="Toggle autoplay" aria-label="Toggle autoplay">
+        <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+      </button>
+    </section>
+
+    <!-- Provably-fair footer -->
+    <footer class="fair" id="fairFooter">
+      <button class="fair__toggle" id="fairToggle">⚖ Provably Fair</button>
+      <div class="fair__panel" id="fairPanel" hidden>
+        <div class="fair__row"><span>Server seed (hashed)</span><code id="fairHash">—</code></div>
+        <div class="fair__row"><span>Client seed</span><code id="fairClient">—</code></div>
+        <div class="fair__row"><span>Nonce</span><code id="fairNonce">0</code></div>
+        <div class="fair__row"><span>Last outcome</span><code id="fairOutcome">—</code></div>
+        <p class="fair__note">Each round's ball position is derived from HMAC-SHA256(serverSeed, clientSeed:nonce). The server seed is revealed on reset so you can verify past rounds.</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
